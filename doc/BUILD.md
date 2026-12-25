@@ -227,7 +227,7 @@ It is a foundation, not yet a complete compiler or interpreter.
 
 ## **4. Proposed project structure**
 
-```plaintext
+```bash
 LMLM/
 ├── Core/
 │   ├── Reasoning.lean
@@ -436,3 +436,90 @@ The Docker image `leanprover/lean4:v4.38.0-rc2` pins Lean, but it does not by it
 **Next implementation milestone:** build `LMLM/NumberTheory/Padic/` with a concrete \\(5\\)-adic example, generic valuation-to-norm construction, and machine-checked ultrametric theorem.
 
 This is a mathematical subsystem we can reuse throughout LMLM—not just a p-adic demonstration.
+
+This is the **baseline LMLM Computational Intelligence architecture**. We'll preserve these six top-level subsystems and use them as the repository's organizing structure.
+
+The p-adic formalization belongs under `Algorithms/NumberTheory.lean` for computational algorithms and a dedicated formal mathematics extension under `Verification/` or a future `NumberTheory/` module. It should not displace the architecture you've defined.
+
+## **Architecture responsibilities**
+
+| Subsystem       | Responsibility                                                                        |
+| --------------- | ------------------------------------------------------------------------------------- |
+| `Core/`         | Shared reasoning model, expressions, intermediate representation, execution semantics |
+| `Mathematica/`  | Symbolic computation, algebra, calculus, number theory, Wolfram Language bridge       |
+| `Brainfuck/`    | Language syntax, parsing, interpretation, compilation, operational semantics          |
+| `Algorithms/`   | Reusable algorithms and complexity analysis                                           |
+| `Meta/`         | Lean name transformations and safe refactoring utilities                              |
+| `Verification/` | Correctness, invariants, termination, semantic equivalence                            |
+| `Tests/`        | Regression and integration tests                                                      |
+
+## **Integration of the p-adic mathematics work**
+
+We can extend the existing structure without disrupting it:
+
+```plaintext
+LMLM/
+├── Algorithms/
+│   └── NumberTheory.lean
+│
+└── Verification/
+    ├── Correctness.lean
+    ├── Invariants.lean
+    ├── Termination.lean
+    ├── Equivalence.lean
+    └── NumberTheory/
+        └── Padic.lean
+```
+
+`Padic.lean` will formalize:
+
+- Rational p-adic valuation.
+- p-adic absolute value.
+- Multiplicativity.
+- Non-Archimedean inequality.
+- Concrete prime-specific examples.
+- Verified properties reusable by the algorithm subsystem.
+
+## **Shared computational architecture**
+
+**Core — LMLM Intermediate Representation**
+
+Expressions · Types · Values · Semantics
+
+**Mathematica**
+
+Symbolic engine
+
+**Brainfuck**
+
+Execution model
+
+**Algorithms**
+
+Computational methods
+
+**Verification — Lean 4 / Mathlib**
+
+Correctness · Invariants · Termination · Equivalence
+
+## **Implementation sequence**
+
+1. **Foundation:** Core expression language and typed intermediate representation.
+2. **Formal mathematics:** Lean/Mathlib integration and p-adic verification.
+3. **Execution:** Brainfuck parser, interpreter, and semantics.
+4. **Symbolic engine:** Mathematica interface and expression translation.
+5. **Algorithms:** Reusable implementations with complexity specifications.
+6. **Verification:** Cross-component correctness and regression tests.
+
+## **Build constraints**
+
+- Lean toolchain: `leanprover/lean4:v4.38.0-rc2`.
+- Pin a compatible Mathlib revision.
+- Keep Mathematica integration optional and isolated behind an adapter.
+- Keep Brainfuck execution deterministic and independently testable.
+- Separate verified theorems from computational results and unproven conjectures.
+- No external project access or modifications.
+
+**One important distinction:** the listed architecture is the source-code layout. We also need repository-root build configuration (`lean-toolchain`, `lakefile.toml`, and a root import module) to make it a working Lean project.
+
+The next step is to apply this architecture to the actual repository contents. Upload its ZIP so I can inspect and build against the existing source rather than inventing files or overwriting useful work.
